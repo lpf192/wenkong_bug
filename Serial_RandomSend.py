@@ -9,7 +9,7 @@ from datetime import datetime
 # ========= 配置区域 =========
 PORT = "COM3"         # 串口号
 BAUDRATE = 115200     # 波特率
-TEST_DURATION = 60    # 总测试时长（秒）
+TEST_DURATION = 600    # 总测试时长（秒），10分钟
 SEND_INTERVAL = 0.5   # 发送间隔（秒）
 LOG_INTERVAL = 10     # 日志分段时间（秒）
 # ==========================
@@ -51,14 +51,17 @@ def main():
 
             # 每隔 LOG_INTERVAL 秒，插入日志分隔符
             if now - last_log_time >= LOG_INTERVAL:
+                logging.info("")  # 输出空行
                 logging.info("======== 分段日志，时间点: %s ========" % time.strftime("%Y-%m-%d %H:%M:%S"))
+                print(f"[{time.strftime('%H:%M:%S')}] 程序运行中...")
                 last_log_time = now
 
             # 生成随机数据并发送
-            data = random_bytes(random.randint(4, 16))
+            data = random_bytes(random.randint(0, 100))
             ser.write(data)
             logging.info(f"[TX] {data.hex().upper()} (len={len(data)})")
             test_count += 1
+            
 
             # 接收（只打印，不写日志）
             time.sleep(0.1)
@@ -68,6 +71,7 @@ def main():
 
             time.sleep(SEND_INTERVAL)
 
+        # 测试结束，打印总发送数据量
         logging.info(f"测试结束，总共发送 {test_count} 组数据")
         ser.close()
 
